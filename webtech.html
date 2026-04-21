@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Connect - Student Marketplace</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #1a1a1a;
+            --paper: #fafaf9;
+            --cream: #f5f5f0;
+            --warm-gray: #78716c;
+            --clay: #c2410c;
+            --clay-light: #fed7aa;
+            --forest: #166534;
+            --forest-light: #dcfce7;
+            --sky: #0369a1;
+            --sky-light: #e0f2fe;
+            --rose: #be123c;
+            --rose-light: #ffe4e6;
+            --sage: #65a30d;
+            --sage-light: #ecfccb;
+            --stone: #d6d3d1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--paper);
+            color: var(--ink);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            z-index: 9999;
+        }
+
+        /* Typography */
+        h1, h2, h3, .brand {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(180deg, var(--cream) 0%, var(--paper) 100%);
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 24px;
+            padding: 48px 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 
+                0 4px 6px -1px rgba(0,0,0,0.05),
+                0 10px 15px -3px rgba(0,0,0,0.05),
+                0 20px 25px -5px rgba(0,0,0,0.03);
+            border: 1px solid var(--stone);
+            position: relative;
+        }
+
+        .login-card::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: var(--clay);
+            border-radius: 2px;
+            opacity: 0.6;
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .brand-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--clay-light);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            color: var(--clay);
+            transform: rotate(-3deg);
+            transition: transform 0.3s ease;
+        }
+
+        .login-card:hover .brand-icon {
+            transform: rotate(0deg);
+        }
+
+        .brand-header h1 {
+            font-size: 1.75rem;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+
+        .brand-header p {
+            color: var(--warm-gray);
+            font-size: 0.9375rem;
+        }
+
+        /* Role Selector */
+        .role-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 28px;
+            background: var(--cream);
+            padding: 6px;
+            border-radius: 12px;
+        }
+
+        .role-tab {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--warm-gray);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .role-tab:hover {
+            color: var(--ink);
+        }
+
+        .role-tab.active {
+            background: white;
+            color: var(--ink);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 1.5px solid var(--stone);
+            border-radius: 12px;
+            font-size: 0.9375rem;
+            font-family: inherit;
+            background: white;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--clay);
+            box-shadow: 0 0 0 3px var(--clay-light);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--warm-gray);
+            width: 20px;
+            height: 20px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--clay);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #9a3412;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(194, 65, 12, 0.25);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--ink);
+            border: 1.5px solid var(--stone);
+            margin-top: 12px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--cream);
+            border-color: var(--warm-gray);
+        }
+
+        .security-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 24px;
+            font-size: 0.8125rem;
+            color: var(--warm-gray);
+        }
+
+        /* App Layout */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--stone);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: 0 12px 24px;
+            border-bottom: 1px solid var(--stone);
+            margin-bottom: 20px;
+        }
+
+        .brand-small {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon-small {
+            width: 40px;
+            height: 40px;
+            background: var(--clay-light);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--clay);
+            transform: rotate(-3deg);
+        }
+
+        .brand-text h3 {
+            font-size: 1.125rem;
+            color: var(--ink);
+            line-height: 1.2;
+        }
+
+        .brand-text span {
+            font-size: 0.75rem;
+            color: var(--warm-gray);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-section {
+            margin-bottom: 8px;
+        }
+
+        .nav-label {
+            font-size: 0.6875rem;
+            font-weight: 600;
+            color: var(--warm-gray);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 0 12px;
+            margin-bottom: 8px;
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 2px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: var(--warm-gray);
+            text-decoration: none;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            transition: all 0.15s;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: var(--cream);
+            color: var(--ink);
+        }
+
+        .nav-link.active {
+            background: var(--clay-light);
+            color: var(--clay);
+        }
+
+        .nav-link i {
+            width: 20px;
+            height: 20px;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid var(--stone);
+        }
+
+        /* Main Content */
+        .main-wrapper {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-header {
+            background: white;
+            border-bottom: 1px solid var(--stone);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .search-box {
+            position: relative;
+            width: 400px;
+            max-width: 100%;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 16px 10px 40px;
+            border: 1.5px solid var(--stone);
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            font-family: inherit;
+            background: var(--cream);
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            background: white;
+            border-color: var(--clay);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--warm-gray);
+            width: 18px;
+            height: 18px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: var(--cream);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--warm-gray);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            background: var(--stone);
+            color: var(--ink);
+        }
+
+        .badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 18px;
+            height: 18px;
+            background: var(--rose);
+            color: white;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 12px 6px 6px;
+            background: var(--cream);
+            border-radius: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .user-menu:hover {
+            background: var(--stone);
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--clay);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .user-name {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 32px;
+            background: var(--paper);
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-title {
+            font-size: 1.875rem;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+
+        .page-subtitle {
+            color: var(--warm-gray);
+            font-size: 0.9375rem;
+        }
+
+        /* Stats Grid */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .stat-box {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--stone);
+            transition: all 0.2s;
+        }
+
+        .stat-box:hover {
+            border-color: var(--clay);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .stat-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-icon-box.blue { background: var(--sky-light); color: var(--sky); }
+        .stat-icon-box.green { background: var(--forest-light); color: var(--forest); }
+        .stat-icon-box.orange { background: var(--clay-light); color: var(--clay); }
+        .stat-icon-box.pink { background: var(--rose-light); color: var(--rose); }
+        .stat-icon-box.sage { background: var(--sage-light); color: var(--sage); }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--warm-gray);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--ink);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .stat-change {
+            font-size: 0.8125rem;
+            color: var(--forest);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .stat-change.negative {
+            color: var(--rose);
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid var(--stone);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--stone);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            color: var(--ink);
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* AI Banner */
+        .ai-banner {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 1px solid #f59e0b;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ai-banner:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(245, 158, 11, 0.15);
+        }
+
+        .ai-icon-wrap {
+            width: 48px;
+            height: 48px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #d97706;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .ai-text h4 {
+            font-size: 1rem;
+            color: #92400e;
+            margin-bottom: 2px;
+        }
+
+        .ai-text p {
+            font-size: 0.875rem;
+            color: #b45309;
+        }
+
+        /* Products */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid var(--stone);
+            overflow: hidden;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .product-card:hover {
+            border-color: var(--clay);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--rose);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            z-index: 2;
+        }
+
+        .product-image {
+            height: 200px;
+            background: var(--cream);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-placeholder {
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 0.8125rem;
+            color: var(--warm-gray);
+        }
+
+        .product-category {
+            color: var(--clay);
+            font-weight: 600;
+        }
+
+        .product-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .product-seller {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.875rem;
+            color: var(--warm-gray);
+            margin-bottom: 16px;
+        }
+
+        .seller-avatar {
+            width: 24px;
+            height: 24px;
+            background: var(--sage-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: var(--sage);
+        }
+
+        .product-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 16px;
+            border-top: 1px solid var(--stone);
+        }
+
+        .product-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--ink);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-small-primary {
+            background: var(--clay);
+            color: white;
+        }
+
+        .btn-small-primary:hover {
+            background: #9a3412;
+        }
+
+        /* Tables */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 14px 20px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            color: var(--warm-gray);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--stone);
+            background: var(--cream);
+        }
+
+        .data-table th:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .data-table th:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .data-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--stone);
+            font-size: 0.9375rem;
+        }
+
+        .data-table tr:hover td {
+            background: var(--cream);
+        }
+
+        .table-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .table-avatar {
+            width: 36px;
+            height: 36px;
+            background: var(--clay-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--clay);
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+        }
+
+        .status-pill.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-pill.approved {
+            background: var(--forest-light);
+            color: var(--forest);
+        }
+
+        .status-pill.rejected {
+            background: var(--rose-light);
+            color: var(--rose);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--warm-gray);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-icon:hover {
+            background: var(--cream);
+            color: var(--ink);
+        }
+
+        .btn-icon.approve:hover {
+            background: var(--forest-light);
+            color: var(--forest);
+        }
+
+        .btn-icon.reject:hover {
+            background: var(--rose-light);
+            color: var(--rose);
+        }
+
+        /* Chat Widget */
+        .chat-widget {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+        }
+
+        .chat-toggle {
+            width: 56px;
+            height: 56px;
+            background: var(--ink);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+        }
+
+        .chat-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+        }
+
+        .chat-window {
+            position: absolute;
+            bottom: 72px;
+            right: 0;
+            width: 360px;
+            height: 480px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--stone);
+        }
+
+        .chat-window.active {
+            display: flex;
+        }
+
+        .chat-header {
+            background: var(--ink);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header h4 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+        }
+
+        .online-indicator {
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px var(--ink);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: var(--paper);
+        }
+
+        .message {
+            margin-bottom: 16px;
+            max-width: 85%;
+            animation: messageIn 0.3s ease;
+        }
+
+        @keyframes messageIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-bubble {
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 0.9375rem;
+            line-height: 1.5;
+        }
+
+        .message.bot .message-bubble {
+            background: white;
+            border: 1px solid var(--stone);
+            color: var(--ink);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user {
+            margin-left: auto;
+        }
+
+        .message.user .message-bubble {
+            background: var(--clay);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-input-area {
+            padding: 16px 20px;
+            background: white;
+            border-top: 1px solid var(--stone);
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1.5px solid var(--stone);
+            border-radius: 12px;
+            font-size: 0.9375rem;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .chat-input:focus {
+            border-color: var(--clay);
+        }
+
+        .chat-send {
+            width: 44px;
+            height: 44px;
+            background: var(--clay);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .chat-send:hover {
+            background: #9a3412;
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--warm-gray);
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--cream);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: var(--stone);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: white;
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 2000;
+            border-left: 4px solid var(--forest);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            border-left-color: var(--rose);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 1024px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                width: 200px;
+            }
+
+            .top-header {
+                padding: 12px 16px;
+            }
+
+            .content-area {
+                padding: 20px;
+            }
+
+            .chat-window {
+                width: calc(100vw - 32px);
+                right: -16px;
+            }
+        }
+
+        /* Mobile menu toggle */
+        .menu-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: var(--cream);
+            border-radius: 10px;
+            align-items: center;
+            justify-content: center;
+            color: var(--ink);
+            cursor: pointer;
+            margin-right: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: flex;
+            }
+        }
+
+        /* Overlay for mobile sidebar */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 99;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-overlay.active {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <div class="brand-header">
+                <div class="brand-icon">
+                    <i data-lucide="graduation-cap" style="width: 32px; height: 32px;"></i>
+                </div>
+                <h1>Campus Connect</h1>
+                <p>Buy, sell, and connect on campus</p>
+            </div>
+
+            <div class="role-tabs">
+                <button class="role-tab active" onclick="selectRole('student')">Student</button>
+                <button class="role-tab" onclick="selectRole('vendor')">Vendor</button>
+                <button class="role-tab" onclick="selectRole('admin')">Admin</button>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Student ID or Email</label>
+                    <div class="input-wrap">
+                        <i data-lucide="mail" class="input-icon"></i>
+                        <input type="text" class="form-input" id="userId" placeholder="you@college.edu" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-wrap">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" class="form-input" id="password" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <div class="form-group" id="vendorFields" style="display: none;">
+                    <label class="form-label">Shop Name</label>
+                    <div class="input-wrap">
+                        <i data-lucide="store" class="input-icon"></i>
+                        <input type="text" class="form-input" placeholder="Your shop name">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <span id="loginText">Continue as Student</span>
+                    <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+                </button>
+
+                <button type="button" class="btn btn-secondary" onclick="showRegister()">
+                    <i data-lucide="user-plus" style="width: 18px; height: 18px;"></i>
+                    Create account
+                </button>
+
+                <div class="demo-logins" style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--stone); text-align: center;">
+                    <p style="font-size: 0.8125rem; font-weight: 500; color: var(--ink); margin-bottom: 12px;">Demo Login IDs</p>
+                    <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" class="role-tab" style="flex: 0 1 auto; padding: 6px 12px; border: 1px solid var(--stone); background: white;" onclick="autofillLogin('student@college.edu', 'student')">Student ID</button>
+                        <button type="button" class="role-tab" style="flex: 0 1 auto; padding: 6px 12px; border: 1px solid var(--stone); background: white;" onclick="autofillLogin('books.vendor@shop.com', 'vendor')">Vendor ID</button>
+                        <button type="button" class="role-tab" style="flex: 0 1 auto; padding: 6px 12px; border: 1px solid var(--stone); background: white;" onclick="autofillLogin('super.admin@college.edu', 'admin')">Admin ID</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="security-note">
+                <i data-lucide="shield-check" style="width: 16px; height: 16px;"></i>
+                <span>Secure campus-only access</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="app-container" id="appContainer">
+        <div class="app-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-brand">
+                    <div class="brand-small">
+                        <div class="brand-icon-small">
+                            <i data-lucide="graduation-cap" style="width: 24px; height: 24px;"></i>
+                        </div>
+                        <div class="brand-text">
+                            <h3>Campus Connect</h3>
+                            <span id="userRoleDisplay">Student</span>
+                        </div>
+                    </div>
+                </div>
+
+                <nav id="navMenu">
+                    <!-- Dynamic navigation -->
+                </nav>
+
+                <div class="sidebar-footer">
+                    <div class="nav-link" onclick="logout()">
+                        <i data-lucide="log-out"></i>
+                        <span>Sign out</span>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+            <!-- Main Content -->
+            <div class="main-wrapper">
+                <header class="top-header">
+                    <div style="display: flex; align-items: center;">
+                        <button class="menu-toggle" onclick="toggleSidebar()">
+                            <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
+                        </button>
+                        <div class="search-box">
+                            <i data-lucide="search" class="search-icon"></i>
+                            <input type="text" class="search-input" id="searchInput" placeholder="Search for books, electronics..." onkeyup="searchProducts()">
+                        </div>
+                    </div>
+
+                    <div class="header-actions">
+                        <button class="icon-btn" id="cartBtn" onclick="showCart()" style="display: none;">
+                            <i data-lucide="shopping-cart" style="width: 20px; height: 20px;"></i>
+                            <span class="badge" id="cartCount">0</span>
+                        </button>
+                        <button class="icon-btn">
+                            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+                            <span class="badge">3</span>
+                        </button>
+                        <div class="user-menu">
+                            <div class="avatar" id="profileImg">JD</div>
+                            <span class="user-name" id="userNameDisplay">John Doe</span>
+                            <i data-lucide="chevron-down" style="width: 16px; height: 16px; color: var(--warm-gray);"></i>
+                        </div>
+                    </div>
+                </header>
+
+                <main class="content-area" id="contentArea">
+                    <!-- Dynamic content -->
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget">
+        <button class="chat-toggle" onclick="toggleChat()">
+            <i data-lucide="message-circle" style="width: 24px; height: 24px;"></i>
+        </button>
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header">
+                <h4>
+                    <span class="online-indicator"></span>
+                    Campus Assistant
+                </h4>
+                <button onclick="toggleChat()" style="background: none; border: none; color: white; cursor: pointer;">
+                    <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+                </button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="message-bubble">
+                        Hey there! 👋 I'm here to help you find the best deals on campus or answer any questions about your orders.
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Type a message..." onkeypress="handleChatKey(event)">
+                <button class="chat-send" onclick="sendMessage()">
+                    <i data-lucide="send" style="width: 20px; height: 20px;"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i data-lucide="check-circle" style="width: 20px; height: 20px; color: var(--forest);"></i>
+        <span id="toastMessage">Success</span>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // App State
+        let currentUser = null;
+        let currentRole = 'student';
+        let cart = [];
+        let products = [
+            { id: 1, name: 'Engineering Mathematics (3rd Edition)', category: 'Books', price: 450, seller: 'Rahul K.', rating: 4.5, status: 'approved', image: null },
+            { id: 2, name: 'Casio Scientific Calculator FX-991ES', category: 'Electronics', price: 899, seller: 'Priya S.', rating: 4.8, status: 'approved', image: null },
+            { id: 3, name: 'Adjustable Laptop Stand Aluminum', category: 'Electronics', price: 599, seller: 'Amit P.', rating: 4.3, status: 'approved', image: null },
+            { id: 4, name: 'Handmade Leather Journal A5', category: 'Handmade', price: 199, seller: 'Sneha G.', rating: 4.7, status: 'approved', image: null },
+            { id: 5, name: 'Web Dev Bootcamp Notes + Videos', category: 'Services', price: 1299, seller: 'Coding Club', rating: 4.9, status: 'approved', image: null },
+            { id: 6, name: 'Physics Reference Book HC Verma', category: 'Books', price: 320, seller: 'Vikram R.', rating: 4.2, status: 'pending', image: null }
+        ];
+
+        async function loadProductsFromBackend() {
+            const result = await CampusConnect.getProducts();
+            if (!result.error && result.data.products) {
+                products.length = 0;
+                products.push(...result.data.products.map(p => ({
+                    id:       p.id,
+                    name:     p.name,
+                    price:    p.price,
+                    category: p.category,
+                    seller:   p.seller_name || 'Campus Vendor',
+                    rating:   p.rating || 4.5,
+                    status:   p.status || 'approved',
+                })));
+                if (document.getElementById('productsGrid')) {
+                    document.getElementById('productsGrid').innerHTML =
+                        products.filter(p => p.status === 'approved').map(p => renderProductCard(p)).join('');
+                    lucide.createIcons();
+                }
+            }
+        }
+
+        // Navigation config
+        const navConfig = {
+            student: [
+                { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+                { id: 'marketplace', label: 'Browse', icon: 'store' },
+                { id: 'orders', label: 'My Orders', icon: 'package' },
+                { id: 'recommendations', label: 'For You', icon: 'sparkles' },
+                { id: 'sell', label: 'Start Selling', icon: 'tag' }
+            ],
+            vendor: [
+                { id: 'dashboard', label: 'Overview', icon: 'layout-dashboard' },
+                { id: 'products', label: 'My Products', icon: 'package' },
+                { id: 'orders', label: 'Orders', icon: 'shopping-bag' },
+                { id: 'earnings', label: 'Earnings', icon: 'wallet' },
+                { id: 'insights', label: 'Insights', icon: 'trending-up' }
+            ],
+            admin: [
+                { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+                { id: 'vendors', label: 'Vendors', icon: 'users' },
+                { id: 'products', label: 'Products', icon: 'package' },
+                { id: 'transactions', label: 'Transactions', icon: 'credit-card' },
+                { id: 'reports', label: 'Reports', icon: 'file-text' }
+            ]
+        };
+
+        // Autofill Demo Login
+        function autofillLogin(email, role) {
+            selectRole(role);
+            document.getElementById('userId').value = email;
+            document.getElementById('password').value = 'demo123';
+            if (role === 'vendor') {
+                const vendorFields = document.getElementById('vendorFields');
+                const storeInput = vendorFields.querySelector('input');
+                if (storeInput) storeInput.value = 'Campus Books & Electronics';
+            }
+        }
+
+        // Role selection
+        function selectRole(role) {
+            currentRole = role;
+            document.querySelectorAll('.role-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const loginText = document.getElementById('loginText');
+            const vendorFields = document.getElementById('vendorFields');
+            
+            if (role === 'student') {
+                loginText.textContent = 'Continue as Student';
+                vendorFields.style.display = 'none';
+            } else if (role === 'vendor') {
+                loginText.textContent = 'Continue as Vendor';
+                vendorFields.style.display = 'block';
+            } else {
+                loginText.textContent = 'Admin Access';
+                vendorFields.style.display = 'none';
+            }
+        }
+
+        // Login handler
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('userId').value;
+            const password = document.getElementById('password')?.value || 'demo123';
+            
+            const result = await CampusConnect.login({ email, password });
+            if (result.error) {
+                showToast(result.error, 'error');
+                return;
+            }
+            
+            currentUser = result.data.user;
+            currentRole = result.data.user.role;
+            
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            
+            initApp();
+            showToast(`Welcome back, ${currentUser.name.split(' ')[0]}!`);
+        }
+
+        // Initialize app
+        function initApp() {
+            loadProductsFromBackend();
+            // Setup navigation
+            const navMenu = document.getElementById('navMenu');
+            navMenu.innerHTML = '';
+            
+            const sections = navConfig[currentRole];
+            sections.forEach((section, index) => {
+                const div = document.createElement('div');
+                div.className = 'nav-section';
+                if (index === 0 || section.id === 'dashboard') {
+                    div.innerHTML = `
+                        <div class="nav-label">${index === 0 ? 'Menu' : ''}</div>
+                        <ul class="nav-list">
+                            <li class="nav-item">
+                                <div class="nav-link ${index === 0 ? 'active' : ''}" onclick="navigate('${section.id}')">
+                                    <i data-lucide="${section.icon}"></i>
+                                    <span>${section.label}</span>
+                                </div>
+                            </li>
+                        </ul>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <ul class="nav-list">
+                            <li class="nav-item">
+                                <div class="nav-link" onclick="navigate('${section.id}')">
+                                    <i data-lucide="${section.icon}"></i>
+                                    <span>${section.label}</span>
+                                </div>
+                            </li>
+                        </ul>
+                    `;
+                }
+                navMenu.appendChild(div);
+            });
+
+            // Update UI
+            document.getElementById('userRoleDisplay').textContent = 
+                currentRole.charAt(0).toUpperCase() + currentRole.slice(1);
+            document.getElementById('profileImg').textContent = 
+                currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            document.getElementById('userNameDisplay').textContent = currentUser.name;
+            document.getElementById('cartBtn').style.display = 
+                currentRole === 'student' ? 'flex' : 'none';
+
+            lucide.createIcons();
+            navigate('dashboard');
+        }
+
+        // Navigation
+        function navigate(page) {
+            // Update active state
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            event?.target?.classList.add('active');
+            
+            const content = document.getElementById('contentArea');
+            
+            switch(page) {
+                case 'dashboard':
+                    content.innerHTML = renderDashboard();
+                    break;
+                case 'marketplace':
+                    content.innerHTML = renderMarketplace();
+                    break;
+                case 'products':
+                    content.innerHTML = renderVendorProducts();
+                    break;
+                case 'orders':
+                    content.innerHTML = renderOrders();
+                    break;
+                case 'vendors':
+                    content.innerHTML = renderVendorManagement();
+                    break;
+                case 'recommendations':
+                case 'insights':
+                    content.innerHTML = renderAIInsights();
+                    break;
+                default:
+                    content.innerHTML = renderDashboard();
+            }
+            
+            lucide.createIcons();
+        }
+
+        // Render functions
+        function renderDashboard() {
+            const stats = currentRole === 'student' ? [
+                { label: 'Active Orders', value: '2', change: '+1 today', icon: 'package', color: 'blue' },
+                { label: 'Cart Items', value: cart.length.toString(), change: 'Ready to buy', icon: 'shopping-cart', color: 'orange' },
+                { label: 'Saved', value: '5', change: '2 on discount', icon: 'heart', color: 'pink' },
+                { label: 'Spent', value: '₹2,400', change: 'This month', icon: 'wallet', color: 'green' }
+            ] : currentRole === 'vendor' ? [
+                { label: 'Total Sales', value: '₹24,500', change: '+12% this week', icon: 'trending-up', color: 'green' },
+                { label: 'Products', value: '18', change: '3 pending review', icon: 'package', color: 'blue' },
+                { label: 'Orders', value: '45', change: '8 to ship today', icon: 'shopping-bag', color: 'orange' },
+                { label: 'Rating', value: '4.8', change: 'Top rated seller', icon: 'star', color: 'sage' }
+            ] : [
+                { label: 'Vendors', value: '156', change: '+4 this week', icon: 'users', color: 'blue' },
+                { label: 'Pending', value: '12', change: 'Need approval', icon: 'clock', color: 'orange' },
+                { label: 'Revenue', value: '₹1.2L', change: '+8% growth', icon: 'credit-card', color: 'green' },
+                { label: 'Disputes', value: '2', change: 'Resolve soon', icon: 'alert-circle', color: 'pink' }
+            ];
+
+            return `
+                <div class="page-header">
+                    <h1 class="page-title">Good ${getTimeOfDay()}, ${currentUser.name.split(' ')[0]}</h1>
+                    <p class="page-subtitle">Here's what's happening on campus today</p>
+                </div>
+
+                <div class="stats-row">
+                    ${stats.map(stat => `
+                        <div class="stat-box">
+                            <div class="stat-header">
+                                <div>
+                                    <div class="stat-label">${stat.label}</div>
+                                    <div class="stat-value">${stat.value}</div>
+                                    <div class="stat-change ${stat.change.includes('pending') || stat.change.includes('Resolve') ? 'negative' : ''}">
+                                        <i data-lucide="${stat.change.includes('+') ? 'trending-up' : 'trending-down'}" style="width: 14px; height: 14px;"></i>
+                                        ${stat.change}
+                                    </div>
+                                </div>
+                                <div class="stat-icon-box ${stat.color}">
+                                    <i data-lucide="${stat.icon}" style="width: 22px; height: 22px;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                ${currentRole === 'student' ? `
+                <div class="ai-banner" onclick="navigate('recommendations')">
+                    <div class="ai-icon-wrap">
+                        <i data-lucide="sparkles" style="width: 24px; height: 24px;"></i>
+                    </div>
+                    <div class="ai-text">
+                        <h4>Curated for you</h4>
+                        <p>Based on your interests, we found 5 items you might like</p>
+                    </div>
+                    <i data-lucide="arrow-right" style="margin-left: auto; color: #b45309;"></i>
+                </div>
+                ` : ''}
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">${currentRole === 'student' ? 'Recent Activity' : currentRole === 'vendor' ? 'Recent Orders' : 'Pending Approvals'}</h3>
+                        <button style="background: none; border: none; color: var(--clay); font-size: 0.875rem; font-weight: 600; cursor: pointer;">
+                            View all
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        ${renderRecentActivity()}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMarketplace() {
+            return `
+                <div class="page-header">
+                    <h1 class="page-title">Campus Marketplace</h1>
+                    <p class="page-subtitle">Find books, electronics, and handmade items from fellow students</p>
+                </div>
+
+                <div class="ai-banner">
+                    <div class="ai-icon-wrap">
+                        <i data-lucide="search" style="width: 24px; height: 24px;"></i>
+                    </div>
+                    <div class="ai-text">
+                        <h4>Smart Search Active</h4>
+                        <p>Try searching "calculator" or "physics notes" - our AI understands campus slang too!</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;">
+                    <button style="padding: 8px 16px; border: 1.5px solid var(--clay); background: var(--clay-light); color: var(--clay); border-radius: 20px; font-size: 0.875rem; font-weight: 600; cursor: pointer;">
+                        All Items
+                    </button>
+                    <button style="padding: 8px 16px; border: 1.5px solid var(--stone); background: white; color: var(--warm-gray); border-radius: 20px; font-size: 0.875rem; font-weight: 500; cursor: pointer;">
+                        Books
+                    </button>
+                    <button style="padding: 8px 16px; border: 1.5px solid var(--stone); background: white; color: var(--warm-gray); border-radius: 20px; font-size: 0.875rem; font-weight: 500; cursor: pointer;">
+                        Electronics
+                    </button>
+                    <button style="padding: 8px 16px; border: 1.5px solid var(--stone); background: white; color: var(--warm-gray); border-radius: 20px; font-size: 0.875rem; font-weight: 500; cursor: pointer;">
+                        Handmade
+                    </button>
+                </div>
+
+                <div class="products-grid" id="productsGrid">
+                    ${products.filter(p => p.status === 'approved').map(p => renderProductCard(p)).join('')}
+                </div>
+            `;
+        }
+
+        function renderProductCard(product) {
+            const categoryColors = {
+                'Books': 'blue',
+                'Electronics': 'orange',
+                'Handmade': 'pink',
+                'Services': 'sage'
+            };
+            
+            return `
+                <div class="product-card">
+                    ${product.rating > 4.7 ? '<span class="product-badge">Popular</span>' : ''}
+                    <div class="product-image">
+                        <div class="product-placeholder">
+                            ${getCategoryEmoji(product.category)}
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-meta">
+                            <span class="product-category">${product.category}</span>
+                            <span>•</span>
+                            <span style="display: flex; align-items: center; gap: 4px;">
+                                <i data-lucide="star" style="width: 12px; height: 12px; fill: currentColor; color: #f59e0b;"></i>
+                                ${product.rating}
+                            </span>
+                        </div>
+                        <h3 class="product-title">${product.name}</h3>
+                        <div class="product-seller">
+                            <div class="seller-avatar">${product.seller.charAt(0)}</div>
+                            <span>${product.seller}</span>
+                        </div>
+                        <div class="product-footer">
+                            <span class="product-price">₹${product.price}</span>
+                            <button class="btn-small btn-small-primary" onclick="addToCart(${product.id})">
+                                <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                                Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderVendorProducts() {
+            return `
+                <div class="page-header">
+                    <h1 class="page-title">My Products</h1>
+                    <p class="page-subtitle">Manage your listings and track performance</p>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <div style="display: flex; gap: 12px;">
+                        <button style="padding: 8px 16px; border: 1.5px solid var(--clay); background: var(--clay-light); color: var(--clay); border-radius: 8px; font-size: 0.875rem; font-weight: 600;">
+                            All (18)
+                        </button>
+                        <button style="padding: 8px 16px; border: 1.5px solid var(--stone); background: white; color: var(--warm-gray); border-radius: 8px; font-size: 0.875rem; font-weight: 500;">
+                            Active (15)
+                        </button>
+                        <button style="padding: 8px 16px; border: 1.5px solid var(--stone); background: white; color: var(--warm-gray); border-radius: 8px; font-size: 0.875rem; font-weight: 500;">
+                            Pending (3)
+                        </button>
+                    </div>
+                    <button class="btn-small btn-small-primary" onclick="showToast('Feature coming soon!')">
+                        <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                        New Product
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                    <th>Stock</th>
+                                    <th>Sales</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${products.map(p => `
+                                    <tr>
+                                        <td>
+                                            <div class="table-user">
+                                                <div style="width: 40px; height: 40px; background: var(--cream); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                                                    ${getCategoryEmoji(p.category)}
+                                                </div>
+                                                <span style="font-weight: 500;">${p.name}</span>
+                                            </div>
+                                        </td>
+                                        <td>${p.category}</td>
+                                        <td>₹${p.price}</td>
+                                        <td>
+                                            <span class="status-pill ${p.status}">
+                                                <span class="status-dot"></span>
+                                                ${p.status}
+                                            </span>
+                                        </td>
+                                        <td>${Math.floor(Math.random() * 20) + 1} left</td>
+                                        <td>${Math.floor(Math.random() * 50)}</td>
+                                        <td>
+                                            <div class="action-btns">
+                                                <button class="btn-icon">
+                                                    <i data-lucide="edit-3" style="width: 16px; height: 16px;"></i>
+                                                </button>
+                                                <button class="btn-icon">
+                                                    <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderOrders() {
+            const orders = [
+                { id: 'ORD-7842', item: 'Engineering Mathematics', date: 'Today, 2:30 PM', status: 'Delivered', total: 450, icon: 'check-circle' },
+                { id: 'ORD-7841', item: 'Scientific Calculator', date: 'Yesterday', status: 'Shipped', total: 899, icon: 'truck' },
+                { id: 'ORD-7839', item: 'Laptop Stand', date: 'Mar 8, 2024', status: 'Processing', total: 599, icon: 'package' }
+            ];
+
+            return `
+                <div class="page-header">
+                    <h1 class="page-title">My Orders</h1>
+                    <p class="page-subtitle">Track your purchases and deliveries</p>
+                </div>
+
+                <div class="card">
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Item</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Total</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${orders.map(order => `
+                                    <tr>
+                                        <td style="font-family: 'Space Grotesk', monospace; font-weight: 600; color: var(--clay);">${order.id}</td>
+                                        <td>
+                                            <div class="table-user">
+                                                <div style="width: 36px; height: 36px; background: var(--cream); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                                    <i data-lucide="package" style="width: 18px; height: 18px; color: var(--warm-gray);"></i>
+                                                </div>
+                                                <span style="font-weight: 500;">${order.item}</span>
+                                            </div>
+                                        </td>
+                                        <td style="color: var(--warm-gray);">${order.date}</td>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 8px;">
+                                                <i data-lucide="${order.icon}" style="width: 16px; height: 16px; color: ${order.status === 'Delivered' ? 'var(--forest)' : order.status === 'Shipped' ? 'var(--sky)' : 'var(--warm-gray)'};"></i>
+                                                <span style="font-weight: 500;">${order.status}</span>
+                                            </div>
+                                        </td>
+                                        <td style="font-weight: 700;">₹${order.total}</td>
+                                        <td>
+                                            <button style="background: none; border: none; color: var(--clay); font-weight: 600; font-size: 0.875rem; cursor: pointer;">
+                                                Details
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderVendorManagement() {
+            const vendors = [
+                { name: 'Rahul Kumar', id: 'STU2024001', shop: 'Book Haven', items: 12, status: 'pending' },
+                { name: 'Priya Singh', id: 'STU2023056', shop: 'Tech Hub', items: 8, status: 'pending' },
+                { name: 'Amit Patel', id: 'STU2022189', shop: 'Campus Crafts', items: 15, status: 'approved' }
+            ];
+
+            return `
+                <div class="page-header">
+                    <h1 class="page-title">Vendor Approvals</h1>
+                    <p class="page-subtitle">Review and manage student sellers</p>
+                </div>
+
+                <div class="card">
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Vendor</th>
+                                    <th>Student ID</th>
+                                    <th>Shop Name</th>
+                                    <th>Items</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${vendors.map(v => `
+                                    <tr>
+                                        <td>
+                                            <div class="table-user">
+                                                <div class="table-avatar">${v.name.split(' ').map(n => n[0]).join('')}</div>
+                                                <div>
+                                                    <div style="font-weight: 600;">${v.name}</div>
+                                                    <div style="font-size: 0.8125rem; color: var(--warm-gray);">Joined recently</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td style="font-family: monospace; color: var(--warm-gray);">${v.id}</td>
+                                        <td style="font-weight: 500;">${v.shop}</td>
+                                        <td>${v.items} products</td>
+                                        <td>
+                                            <span class="status-pill ${v.status}">
+                                                <span class="status-dot"></span>
+                                                ${v.status}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            ${v.status === 'pending' ? `
+                                                <div class="action-btns">
+                                                    <button class="btn-icon approve" onclick="approveVendor(this)" title="Approve">
+                                                        <i data-lucide="check" style="width: 18px; height: 18px;"></i>
+                                                    </button>
+                                                    <button class="btn-icon reject" title="Reject">
+                                                        <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+                                                    </button>
+                                                </div>
+                                            ` : '<span style="color: var(--forest); font-size: 0.875rem; font-weight: 600;">Approved</span>'}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAIInsights() {
+            return `
+                <div class="page-header">
+                    <h1 class="page-title">AI Insights</h1>
+                    <p class="page-subtitle">Smart recommendations and predictions</p>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-label">Match Accuracy</div>
+                                <div class="stat-value">94%</div>
+                                <div class="stat-change">Based on 1,240 interactions</div>
+                            </div>
+                            <div class="stat-icon-box sage">
+                                <i data-lucide="target" style="width: 22px; height: 22px;"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-label">Trending Now</div>
+                                <div class="stat-value">Calculators</div>
+                                <div class="stat-change">+45% searches this week</div>
+                            </div>
+                            <div class="stat-icon-box orange">
+                                <i data-lucide="trending-up" style="width: 22px; height: 22px;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 24px;">
+                    <div class="card-header">
+                        <h3 class="card-title">Recommended for You</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="products-grid" style="grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));">
+                            ${products.slice(0, 3).map(p => `
+                                <div class="product-card" style="border: 2px solid var(--clay);">
+                                    <div style="position: absolute; top: -12px; right: 12px; background: var(--clay); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; z-index: 10;">
+                                        98% Match
+                                    </div>
+                                    <div class="product-image">
+                                        <div class="product-placeholder">${getCategoryEmoji(p.category)}</div>
+                                    </div>
+                                    <div class="product-info">
+                                        <div class="product-meta">
+                                            <span class="product-category">${p.category}</span>
+                                        </div>
+                                        <h3 class="product-title">${p.name}</h3>
+                                        <div class="product-footer">
+                                            <span class="product-price">₹${p.price}</span>
+                                            <button class="btn-small btn-small-primary" onclick="addToCart(${p.id})">
+                                                <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRecentActivity() {
+            if (currentRole === 'student') {
+                return `
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                        <div style="display: flex; align-items: center; gap: 16px; padding: 12px; background: var(--cream); border-radius: 12px;">
+                            <div style="width: 40px; height: 40px; background: var(--forest-light); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--forest);">
+                                <i data-lucide="check-circle" style="width: 20px; height: 20px;"></i>
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="font-weight: 600;">Order delivered</div>
+                                <div style="font-size: 0.875rem; color: var(--warm-gray);">Engineering Mathematics - 2 hours ago</div>
+                            </div>
+                            <span style="font-weight: 700; color: var(--forest);">₹450</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 16px; padding: 12px;">
+                            <div style="width: 40px; height: 40px; background: var(--sky-light); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--sky);">
+                                <i data-lucide="truck" style="width: 20px; height: 20px;"></i>
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="font-weight: 600;">Out for delivery</div>
+                                <div style="font-size: 0.875rem; color: var(--warm-gray);">Scientific Calculator - Yesterday</div>
+                            </div>
+                            <span style="font-weight: 700;">₹899</span>
+                        </div>
+                    </div>
+                `;
+            }
+            return '<p style="color: var(--warm-gray);">No recent activity</p>';
+        }
+
+        // Helper functions
+        function getTimeOfDay() {
+            const hour = new Date().getHours();
+            if (hour < 12) return 'morning';
+            if (hour < 17) return 'afternoon';
+            return 'evening';
+        }
+
+        function getCategoryEmoji(category) {
+            const emojis = {
+                'Books': '📚',
+                'Electronics': '🔌',
+                'Handmade': '✂️',
+                'Services': '💻'
+            };
+            return emojis[category] || '📦';
+        }
+
+        // Cart functions
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                cart.push(product);
+                updateCartCount();
+                showToast(`Added ${product.name.split(' ').slice(0, 3).join(' ')}... to cart`);
+            }
+        }
+
+        function updateCartCount() {
+            const badge = document.getElementById('cartCount');
+            if (badge) badge.textContent = cart.length;
+        }
+
+        function showCart() {
+            if (cart.length === 0) {
+                showToast('Your cart is empty', 'error');
+                return;
+            }
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            alert(`Cart (${cart.length} items)\n\n${cart.map(i => `• ${i.name.substring(0, 30)}... ₹${i.price}`).join('\n')}\n\nTotal: ₹${total}`);
+        }
+
+        // Search
+        function searchProducts() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const grid = document.getElementById('productsGrid');
+            if (!grid) return;
+            
+            const filtered = products.filter(p => 
+                p.name.toLowerCase().includes(query) || 
+                p.category.toLowerCase().includes(query)
+            );
+            
+            grid.innerHTML = filtered.map(p => renderProductCard(p)).join('');
+            lucide.createIcons();
+        }
+
+        // Chat functions
+        function toggleChat() {
+            document.getElementById('chatWindow').classList.toggle('active');
+        }
+
+        function handleChatKey(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const messages = document.getElementById('chatMessages');
+            
+            // User message
+            messages.innerHTML += `
+                <div class="message user">
+                    <div class="message-bubble">${text}</div>
+                </div>
+            `;
+            input.value = '';
+            messages.scrollTop = messages.scrollHeight;
+
+            // Bot response
+            setTimeout(() => {
+                const responses = [
+                    "I'd recommend checking the Engineering section - lots of good deals today!",
+                    "You can track your order in the 'My Orders' tab. Need help finding it?",
+                    "That scientific calculator is popular among CS students. Want me to reserve one?",
+                    "The seller usually responds within 2 hours during campus hours.",
+                    "Based on your history, you might like the Web Dev notes bundle!"
+                ];
+                messages.innerHTML += `
+                    <div class="message bot">
+                        <div class="message-bubble">${responses[Math.floor(Math.random() * responses.length)]}</div>
+                    </div>
+                `;
+                messages.scrollTop = messages.scrollHeight;
+            }, 800);
+        }
+
+        // Admin actions
+        function approveVendor(btn) {
+            const row = btn.closest('tr');
+            const statusCell = row.querySelector('.status-pill');
+            statusCell.className = 'status-pill approved';
+            statusCell.innerHTML = '<span class="status-dot"></span>approved';
+            row.cells[5].innerHTML = '<span style="color: var(--forest); font-size: 0.875rem; font-weight: 600;">Approved</span>';
+            showToast('Vendor approved successfully');
+        }
+
+        // Toast
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.className = 'toast show' + (type === 'error' ? ' error' : '');
+            
+            const icon = toast.querySelector('i');
+            icon.setAttribute('data-lucide', type === 'error' ? 'alert-circle' : 'check-circle');
+            icon.style.color = type === 'error' ? 'var(--rose)' : 'var(--forest)';
+            lucide.createIcons();
+            
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Mobile sidebar
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        // Logout
+        function logout() {
+            CampusConnect.logout();
+        }
+
+        // Register placeholder
+        async function showRegister() {
+            const name     = document.querySelector('input[placeholder*="name" i]')?.value || "New Student";
+            const email    = document.getElementById('userId')?.value || document.querySelector('input[type="email"]').value;
+            const password = document.getElementById('password')?.value || "demo123";
+
+            const result = await CampusConnect.signup({ name, email, password, role: currentRole });
+            if (result.error) {
+                showToast(result.error, 'error');
+            } else {
+                showToast('Account created! Welcome to Campus Connect 🎉');
+                currentUser = result.data.user;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'block';
+                initApp();
+            }
+        }
+    </script>
+    <script src="campus_connect_api.js"></script>
+</body>
+</html>
